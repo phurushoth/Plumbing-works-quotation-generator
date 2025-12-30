@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Usen Plumbers Quotation Generator">
+    <title>Usen Plumbers - Quotation Generator</title>
+    
+    <!-- jsPDF CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Helvetica, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 10px;
+            -webkit-font-smoothing: antialiased;
+            touch-action: manipulation;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        /* Company Header */
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        .header .address {
+            font-size: 12px;
+            opacity: 0.95;
+            margin-bottom: 4px;
+            line-height: 1.5;
+        }
+
+        .header .phone {
+            font-size: 12px;
+            opacity: 0.95;
+        }
+
+        /* Input Section */
+        .input-section {
+            padding: 15px;
+            background: #f8f9fa;
+            border-bottom: 2px solid #e9ecef;
+        }
+
+        .input-row {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .input-group {
+            flex: 1;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #495057;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px; /* Prevents iOS zoom */
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            background: white;
+            touch-action: manipulation;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+        }
+
+        .date-group {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        .date-group label {
+            display: inline-block;
+            font-weight: 600;
+            margin-right: 10px;
+            font-size: 13px;
+            color: #495057;
+            align-self: center;
+        }
+
+        .date-group input {
+            width: auto;
+            min-width: 150px;
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #dee2e6;
+            border-radius: 6px;
+            background: white;
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn {
+            padding: 12px 16px;
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            touch-action: manipulation;
+            min-height: 44px;
+            transition: all 0.2s;
+            flex: 1;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: #2a5298;
+            color: white;
+        }
+
+        .btn-primary:active {
+            background: #1e3c72;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:active {
+            background: #c82333;
+        }
+
+        /* Preview Section */
+        .preview-section {
+            padding: 15px;
+            background: white;
+        }
+
+        .preview-section h2 {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+        }
+
+        table {
+            width: 100%;
+            min-width: 400px;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        thead {
+            background: #2a5298;
+            color: white;
+        }
+
+        th {
+            padding: 12px 6px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        th:last-child {
+            text-align: right;
+        }
+
+        td {
+            padding: 10px 6px;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 14px;
+        }
+
+        td:last-child {
+            text-align: right;
+            font-weight: 500;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            font-size: 16px; /* Prevents iOS zoom */
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            background: white;
+            touch-action: manipulation;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus {
+            outline: none;
+            border-color: #2a5298;
+            box-shadow: 0 0 0 2px rgba(42, 82, 152, 0.1);
+        }
+
+        .unit-input {
+            inputmode: text;
+        }
+
+        .price-input {
+            inputmode: decimal;
+            text-align: right;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            touch-action: manipulation;
+            min-height: 36px;
+            min-width: 36px;
+            line-height: 1;
+        }
+
+        .delete-btn:active {
+            background: #c82333;
+            transform: scale(0.95);
+        }
+
+        .total-row {
+            background: #e9ecef;
+            font-weight: 700;
+        }
+
+        .total-row td {
+            padding: 12px 6px;
+            font-size: 16px;
+        }
+
+        .total-row td:first-child {
+            border-top: 2px solid #495057;
+        }
+
+        .total-row td:last-child {
+            text-align: right;
+        }
+
+        /* Download Button Section */
+        .download-section {
+            padding: 15px;
+            background: #f8f9fa;
+            border-top: 2px solid #e9ecef;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+            width: 100%;
+            padding: 14px 20px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            touch-action: manipulation;
+            min-height: 48px;
+        }
+
+        .btn-success:active {
+            background: #218838;
+            transform: scale(0.98);
+        }
+
+        /* Loading Indicator */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+            color: #2a5298;
+            font-weight: 600;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        /* Responsive adjustments */
+        @media (min-width: 768px) {
+            body {
+                padding: 20px;
+            }
+
+            .container {
+                max-width: 900px;
+            }
+
+            .input-row {
+                flex-direction: row;
+            }
+
+            .input-actions {
+                flex-direction: row;
+            }
+
+            table {
+                min-width: auto;
+            }
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .input-section,
+            .download-section {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Company Header -->
+        <div class="header">
+            <h1>USEN PLUMBING WORKS</h1>
+            <div class="address">NO:20, 3RD STREET, PUDHU NAGAR, THIRUKKANUR, PUDUCHERRY – 605501</div>
+            <div class="phone">Phone: 98944 17026 / 81900 21888</div>
+        </div>
+
+        <!-- Input Section -->
+        <div class="input-section">
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="item-description">Item Description</label>
+                    <input type="text" id="item-description" placeholder="Enter item description" inputmode="text">
+                </div>
+            </div>
+            <div class="input-row">
+                <div class="input-group">
+                    <label for="item-unit">Unit</label>
+                    <input type="text" id="item-unit" placeholder="e.g., 10 Nos, 5 Meter" inputmode="text">
+                </div>
+                <div class="input-group">
+                    <label for="item-price">Price (₹)</label>
+                    <input type="number" id="item-price" placeholder="0.00" step="0.01" min="0" inputmode="decimal">
+                </div>
+            </div>
+            <div class="input-actions">
+                <button class="btn btn-primary" id="add-item-btn">Add Item</button>
+                <button class="btn btn-danger" id="reset-btn">Reset</button>
+            </div>
+            <div class="date-group">
+                <label for="quotation-date">Date:</label>
+                <input type="date" id="quotation-date" required>
+            </div>
+            <div class="input-row" style="margin-top: 15px;">
+                <div class="input-group" style="display: flex; align-items: center; gap: 10px;">
+                    <input type="checkbox" id="show-to-toggle" style="width: auto; min-width: 20px;">
+                    <label for="show-to-toggle" style="margin: 0; font-weight: 600;">Show "To" section in PDF</label>
+                </div>
+            </div>
+            <div class="input-row" id="to-section" style="display: none; margin-top: 10px;">
+                <div class="input-group">
+                    <label for="to-name">To (Customer Name):</label>
+                    <input type="text" id="to-name" placeholder="Customer name" inputmode="text">
+                </div>
+            </div>
+            <div class="input-row" id="to-section-address" style="display: none;">
+                <div class="input-group">
+                    <label for="to-address">To (Address):</label>
+                    <input type="text" id="to-address" placeholder="Customer address" inputmode="text">
+                </div>
+            </div>
+        </div>
+
+        <!-- Preview Section -->
+        <div class="preview-section">
+            <h2>Quotation Preview</h2>
+            <div class="table-container">
+                <table id="quotation-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 5%;">#</th>
+                            <th style="width: 50%;">Item</th>
+                            <th style="width: 25%;">Unit</th>
+                            <th style="width: 20%;">Price</th>
+                        </tr>
+                    </thead>
+                    <tbody id="table-body">
+                        <!-- Rows will be added dynamically -->
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row">
+                            <td colspan="3" style="text-align: right; padding-right: 12px;">TOTAL:</td>
+                            <td id="grand-total">₹0.00</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+
+        <!-- Download Button Section -->
+        <div class="download-section">
+            <button class="btn-success" id="generate-pdf-btn">Download PDF</button>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div class="loading" id="loading">
+            Generating PDF...
+        </div>
+    </div>
+
+    <script>
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('quotation-date').value = today;
+
+            // Event listeners
+            document.getElementById('add-item-btn').addEventListener('click', addItemFromInputs);
+            document.getElementById('reset-btn').addEventListener('click', resetTable);
+            document.getElementById('generate-pdf-btn').addEventListener('click', generatePDF);
+
+            // Toggle "To" section visibility
+            document.getElementById('show-to-toggle').addEventListener('change', function(e) {
+                const toSection = document.getElementById('to-section');
+                const toAddress = document.getElementById('to-section-address');
+                if (e.target.checked) {
+                    toSection.style.display = 'block';
+                    toAddress.style.display = 'block';
+                } else {
+                    toSection.style.display = 'none';
+                    toAddress.style.display = 'none';
+                }
+            });
+
+            // Allow Enter key to add item
+            document.getElementById('item-price').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addItemFromInputs();
+                }
+            });
+        });
+
+        let rowCounter = 0;
+
+        // Add item from input fields
+        function addItemFromInputs() {
+            const description = document.getElementById('item-description').value.trim();
+            const unit = document.getElementById('item-unit').value.trim();
+            const price = document.getElementById('item-price').value;
+
+            if (!description && !unit && !price) {
+                alert('Please enter at least one field');
+                return;
+            }
+
+            addRow(description, unit, price);
+
+            // Clear inputs
+            document.getElementById('item-description').value = '';
+            document.getElementById('item-unit').value = '';
+            document.getElementById('item-price').value = '';
+            document.getElementById('item-description').focus();
+        }
+
+        // Add new row
+        function addRow(description = '', unit = '', price = '') {
+            rowCounter++;
+            const tbody = document.getElementById('table-body');
+            const row = document.createElement('tr');
+            row.dataset.rowId = rowCounter;
+
+            const priceValue = price ? parseFloat(price) : 0;
+            const displayPrice = priceValue > 0 ? `₹${priceValue.toFixed(2)}` : '₹0.00';
+
+            row.innerHTML = `
+                <td>${rowCounter}</td>
+                <td>${description || '-'}</td>
+                <td>${unit || '-'}</td>
+                <td class="price-cell">${displayPrice}</td>
+            `;
+
+            tbody.appendChild(row);
+            calculateAll();
+        }
+
+        // Calculate grand total
+        function calculateAll() {
+            const rows = document.querySelectorAll('#table-body tr');
+            let grandTotal = 0;
+
+            rows.forEach(row => {
+                const priceText = row.querySelector('.price-cell').textContent;
+                const priceValue = parseFloat(priceText.replace('₹', '').replace(',', '')) || 0;
+                grandTotal += priceValue;
+            });
+
+            document.getElementById('grand-total').textContent = `₹${grandTotal.toFixed(2)}`;
+        }
+
+        // Reset table
+        function resetTable() {
+            if (confirm('Are you sure you want to reset the quotation? All data will be lost.')) {
+                document.getElementById('table-body').innerHTML = '';
+                rowCounter = 0;
+                document.getElementById('quotation-date').value = new Date().toISOString().split('T')[0];
+                document.getElementById('grand-total').textContent = '₹0.00';
+                document.getElementById('item-description').value = '';
+                document.getElementById('item-unit').value = '';
+                document.getElementById('item-price').value = '';
+            }
+        }
+
+        // Helper function to draw header on any page
+        function drawPageHeader(doc, pageWidth, isFirstPage) {
+            // Company Header with blue theme
+            doc.setFillColor(42, 82, 152);
+            doc.rect(0, 0, pageWidth, 25, 'F');
+            
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(18);
+            doc.setFont('helvetica', 'bold');
+            doc.text('USEN PLUMBING WORKS', pageWidth / 2, 12, { align: 'center' });
+            
+            doc.setFontSize(9);
+            doc.setFont('helvetica', 'normal');
+            doc.text('NO:20, 3RD STREET, PUDHU NAGAR, THIRUKKANUR, PUDUCHERRY – 605501', pageWidth / 2, 18, { align: 'center' });
+            
+            doc.setFontSize(8);
+            doc.text('Phone: 98944 17026 / 81900 21888', pageWidth / 2, 22, { align: 'center' });
+            
+            // Reset text color
+            doc.setTextColor(0, 0, 0);
+            
+            // QUOTATION title (only on first page)
+            if (isFirstPage) {
+                doc.setFontSize(16);
+                doc.setFont('helvetica', 'bold');
+                doc.text('QUOTATION', pageWidth / 2, 35, { align: 'center' });
+            }
+        }
+
+        // Generate PDF
+        function generatePDF() {
+            const loading = document.getElementById('loading');
+            loading.classList.add('active');
+
+            // Small delay to show loading indicator
+            setTimeout(() => {
+                try {
+                    const { jsPDF } = window.jspdf;
+                    const doc = new jsPDF();
+                    const pageWidth = doc.internal.pageSize.getWidth();
+                    const pageHeight = doc.internal.pageSize.getHeight();
+                    const margin = 20;
+
+                    // Set font to Helvetica
+                    doc.setFont('helvetica');
+
+                    // Get quotation data
+                    const date = document.getElementById('quotation-date').value;
+                    const dateFormatted = new Date(date).toLocaleDateString('en-US', { 
+                        year: 'numeric', 
+                        month: 'long', 
+                        day: 'numeric' 
+                    });
+
+                    // Get "To" section data
+                    const showTo = document.getElementById('show-to-toggle').checked;
+                    const toName = document.getElementById('to-name').value.trim();
+                    const toAddress = document.getElementById('to-address').value.trim();
+
+                    // Draw header on first page
+                    drawPageHeader(doc, pageWidth, true);
+
+                    // Date on top-right (first page only)
+                    doc.setFontSize(10);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text(`Date: ${dateFormatted}`, pageWidth - margin, 35, { align: 'right' });
+
+                    // From/To section (only on first page)
+                    let yPos = 45;
+                    
+                    // From section (always on first page)
+                    doc.setFontSize(10);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text('From:', margin, yPos);
+                    yPos += 6; // Add 6px margin-bottom after "From:" label
+                    doc.setFont('helvetica', 'normal');
+                    doc.setFontSize(9);
+                    doc.text('USEN PLUMBING WORKS', margin, yPos);
+                    doc.text('NO:20, 3RD STREET, THIRUKKANUR, PUDUCHERRY – 605501', margin, yPos + 6);
+                    doc.text('Phone: 98944 17026 / 81900 21888', margin, yPos + 12);
+                    
+                    yPos += 18; // Consistent spacing before To section
+                    
+                    // To section (only if toggle is on)
+                    if (showTo && (toName || toAddress)) {
+                        doc.setFontSize(10);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text('To:', margin, yPos);
+                        doc.setFont('helvetica', 'normal');
+                        doc.setFontSize(9);
+                        if (toName) {
+                            doc.text(toName, margin, yPos + 6);
+                            yPos += 6;
+                        }
+                        if (toAddress) {
+                            doc.text(toAddress, margin, yPos + 6);
+                            yPos += 6;
+                        }
+                    }
+                    yPos += 6; // Consistent spacing after From/To blocks
+
+                    // Table data
+                    const rows = document.querySelectorAll('#table-body tr');
+                    const tableData = [];
+
+                    rows.forEach(row => {
+                        const cells = row.querySelectorAll('td');
+                        if (cells.length >= 4) {
+                            const description = cells[1].textContent.trim();
+                            const unit = cells[2].textContent.trim();
+                            const priceText = cells[3].textContent.trim();
+                            const price = parseFloat(priceText.replace('₹', '').replace(',', '')) || 0;
+
+                            if (description !== '-' || unit !== '-' || price > 0) {
+                                tableData.push({
+                                    description: description !== '-' ? description : '',
+                                    unit: unit !== '-' ? unit : '',
+                                    price: price
+                                });
+                            }
+                        }
+                    });
+
+                    // Column positions (x coordinates)
+                    const colPositions = {
+                        sr: margin + 3,
+                        item: margin + 18,
+                        unit: margin + 18 + 100,
+                        price: pageWidth - margin - 6
+                    };
+
+                    // Helper function to draw table header
+                    function drawTableHeader(doc, yPos, colPositions, pageWidth, margin) {
+                        doc.setFillColor(42, 82, 152);
+                        doc.rect(margin, yPos, pageWidth - 2 * margin, 10, 'F');
+                        
+                        doc.setTextColor(255, 255, 255);
+                        doc.setFontSize(10);
+                        doc.setFont('helvetica', 'bold');
+                        doc.text('#', colPositions.sr, yPos + 7);
+                        doc.text('Item Description', colPositions.item, yPos + 7);
+                        doc.text('Unit', colPositions.unit, yPos + 7);
+                        doc.text('Price', colPositions.price, yPos + 7, { align: 'right' });
+
+                        doc.setTextColor(0, 0, 0);
+                        doc.setFont('helvetica', 'normal');
+                    }
+
+                    // Draw table header on first page
+                    drawTableHeader(doc, yPos, colPositions, pageWidth, margin);
+                    yPos += 12;
+
+                    let currentPage = 1;
+                    const totalPages = Math.ceil(tableData.length / 15); // Estimate pages
+
+                    // Table rows
+                    tableData.forEach((row, index) => {
+                        // Check if we need a new page (leave room for total/footer on last page)
+                        const isLastItem = index === tableData.length - 1;
+                        const needsNewPage = yPos > (isLastItem ? pageHeight - 50 : 270);
+                        
+                        if (needsNewPage && !isLastItem) {
+                            doc.addPage();
+                            currentPage++;
+                            yPos = 25;
+                            
+                            // Draw header on new page (no From/To, no QUOTATION title)
+                            drawPageHeader(doc, pageWidth, false);
+                            yPos = 35;
+                            
+                            // Draw table header on new page
+                            drawTableHeader(doc, yPos, colPositions, pageWidth, margin);
+                            yPos += 12;
+                        }
+
+                        // Calculate row height for multi-line content
+                        // Cell padding: 6px top & bottom, 6px left & right (reduced from 10px)
+                        const cellPaddingTop = 6;
+                        const cellPaddingBottom = 6;
+                        const cellPaddingLeft = 6;
+                        const cellPaddingRight = 6;
+                        
+                        const itemMaxWidth = colPositions.unit - colPositions.item - cellPaddingLeft - cellPaddingRight;
+                        const itemLines = doc.splitTextToSize(row.description || '-', itemMaxWidth);
+                        const unitMaxWidth = colPositions.price - colPositions.unit - cellPaddingLeft - cellPaddingRight;
+                        const unitLines = doc.splitTextToSize(row.unit || '-', unitMaxWidth);
+                        const maxLines = Math.max(itemLines.length, unitLines.length, 1);
+                        
+                        // Row height = top padding + content height + bottom padding
+                        const contentHeight = maxLines * 4.5; // Reduced line height for more compact rows
+                        const rowHeight = cellPaddingTop + contentHeight + cellPaddingBottom;
+
+                        // Alternate row background colors
+                        const rowBgColor = (index % 2 === 0) ? [255, 255, 255] : [247, 247, 247]; // White or #F7F7F7
+                        doc.setFillColor(rowBgColor[0], rowBgColor[1], rowBgColor[2]);
+                        doc.rect(margin, yPos, pageWidth - 2 * margin, rowHeight, 'F');
+
+                        // Draw thin light-grey row separator at top
+                        doc.setDrawColor(221, 221, 221); // #DDDDDD
+                        doc.setLineWidth(0.2);
+                        doc.line(margin, yPos, pageWidth - margin, yPos);
+
+                        // Calculate vertical center position for text (accounting for padding)
+                        const textY = yPos + cellPaddingTop + (contentHeight / 2) + 1.5; // Adjusted for baseline
+
+                        // Row content with proper padding and vertical centering
+                        doc.setFontSize(9);
+                        doc.text(String(index + 1), colPositions.sr + cellPaddingLeft, textY);
+                        doc.text(itemLines[0], colPositions.item + cellPaddingLeft, textY);
+                        doc.text(unitLines[0], colPositions.unit + cellPaddingLeft, textY);
+                        
+                        // Price right-aligned with right padding
+                        const priceText = row.price.toFixed(2);
+                        doc.text(priceText, colPositions.price - cellPaddingRight, textY, { align: 'right' });
+
+                        // Draw bottom separator for the row
+                        doc.line(margin, yPos + rowHeight, pageWidth - margin, yPos + rowHeight);
+
+                        yPos += rowHeight;
+                    });
+
+                    // Calculate grand total
+                    const grandTotal = tableData.reduce((sum, row) => sum + row.price, 0);
+                    const totalValue = grandTotal.toFixed(2);
+
+                    // Total row - ONLY on last page
+                    // Check if we need a new page for total
+                    if (yPos > pageHeight - 40) {
+                        doc.addPage();
+                        currentPage++;
+                        yPos = 25;
+                        drawPageHeader(doc, pageWidth, false);
+                        yPos = 35;
+                    }
+
+                    // Draw line above total - add 20px margin above TOTAL line
+                    yPos += 20;
+                    doc.setDrawColor(0, 0, 0);
+                    doc.setLineWidth(0.5);
+                    doc.line(margin, yPos, pageWidth - margin, yPos);
+                    yPos += 10;
+
+                    // Total text - right aligned (try ₹ symbol, if not supported use nothing)
+                    doc.setFontSize(12);
+                    doc.setFont('helvetica', 'bold');
+                    // Try to use ₹ symbol - if it doesn't render properly, it will show as number only
+                    const totalText = `TOTAL: ${totalValue}`;
+                    doc.text(totalText, colPositions.price, yPos, { align: 'right' });
+                    
+                    // Footer - ONLY on last page
+                    yPos = pageHeight - 30;
+                    doc.setFontSize(9);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text('Prepared By: USEN PLUMBING WORKS', pageWidth / 2, yPos, { align: 'center' });
+                    yPos += 6;
+                    doc.text('Thank you for choosing our services.', pageWidth / 2, yPos, { align: 'center' });
+
+                    // Generate filename with date
+                    const filename = `Quotation_${date.replace(/-/g, '_')}.pdf`;
+
+                    // Save PDF
+                    doc.save(filename);
+
+                    loading.classList.remove('active');
+                } catch (error) {
+                    console.error('PDF generation error:', error);
+                    alert('Error generating PDF. Please try again.');
+                    loading.classList.remove('active');
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>
